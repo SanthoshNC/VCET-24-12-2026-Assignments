@@ -1,0 +1,494 @@
+{
+  "name": "student intelligent helpdesk",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9232442c-3734-4d5a-b511-ee4b1ed03834",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { student_name: 'Santhosh', student_email: 'aidssanthosh@gmail.com', message: 'Water leakage in hostel block B room 204, sparking near switchboard!' } },\n  { json: { student_name: 'Selva', student_email: 'selva@college.edu', message: 'The projector in Lab 3 keeps flickering and disconnecting during afternoon classes. Please check it this week.' } },\n  { json: { student_name: 'Shreya', student_email: 'shreya@college.edu', message: 'What is the hostel curfew timing on weekdays and weekends?' } }\n];"
+      },
+      "id": "5c058c85-dba8-417f-b64c-1d66f54ac838",
+      "name": "Student Intake",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3f2f06d1-d426-428d-aa4d-90fea761af8d",
+              "name": "student_name",
+              "value": "={{ $json.student_name }}",
+              "type": "string"
+            },
+            {
+              "id": "f60f3721-424c-4f30-95f6-133033159ec2",
+              "name": "student_email",
+              "value": "={{ $json.student_email }}",
+              "type": "string"
+            },
+            {
+              "id": "e7773df4-d9db-4d09-bcd6-1d73aa0a4b1b",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "aa9a5aec-844a-4506-9822-883de514a7e1",
+              "name": "faq_match",
+              "value": "={{   $json.message.toLowerCase().includes('wifi') ? 'Wi-Fi Support: Connect to CampusNet and log in with your roll number. For resets, visit IT Block Room 101.' :   $json.message.toLowerCase().includes('exam') ? 'Exams: Semester timetables are posted on the student portal 15 days before exams.' :   $json.message.toLowerCase().includes('hostel curfew') ? 'Hostel Rules: Entry closes at 8:30 PM on weekdays and 9:00 PM on weekends.' :   '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "76549e82-f03f-4c4e-b954-46f51bf65b1e",
+      "name": "Static FAQ Lookup",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8c3473fd-86cd-414f-8c70-fc92e5328b95",
+              "leftValue": "={{ $json.faq_match }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2931a48a-fa13-49f2-a6c9-1629cea49cde",
+      "name": "Is FAQ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000001-0000-4000-8000-000000000001",
+              "name": "ticket_id",
+              "value": "={{ 'TKT-' + $now.toMillis() }}",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000002",
+              "name": "department",
+              "value": "General",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000003",
+              "name": "type",
+              "value": "Inquiry",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000004",
+              "name": "urgency",
+              "value": "Low",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000005",
+              "name": "status",
+              "value": "Resolved (FAQ)",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000006",
+              "name": "summary",
+              "value": "Instant FAQ Match",
+              "type": "string"
+            },
+            {
+              "id": "a1000001-0000-4000-8000-000000000007",
+              "name": "draft_reply",
+              "value": "={{ $json.faq_match }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0a9710b6-7b8a-4813-8d2a-b30e61ff5f5e",
+      "name": "FAQ Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18000001-0000-4000-8000-000000000001",
+              "name": "saved_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "f51b99f5-b4b7-4d70-a6fb-18c534a1f180",
+      "name": "Save Ticket Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1888,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a college helpdesk classifier. Respond ONLY with raw JSON (no markdown, no backticks) using these exact keys: {\"department\":\"Hostel|IT|Exams|Academics|Administration\",\"type\":\"Complaint|Request|Inquiry\",\"urgency\":\"High|Medium|Low\",\"summary\":\"1-sentence summary\",\"draft_reply\":\"polite reply to student\"} Rule: Mark urgency as \"High\" for safety hazards, electrical/water emergencies, or urgent deadlines."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "1a3b3a73-f4a6-4be4-ac07-a03459b0e6a9",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        880,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "773f042d-8170-405d-8bae-75e16e6063da",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        400
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "U4CzSCHcqUVpzEZk",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = ($input.item.json.text || $input.item.json.output || '').replace(/```json|```/g, '').trim();\nlet parsed = {};\nlet parse_error = false;\n\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  parse_error = true;\n}\n\nconst src = $('Static FAQ Lookup').item.json;\n\nreturn {\n  json: {\n    ticket_id: 'TKT-' + Date.now() + '-' + Math.floor(Math.random() * 1000),\n    student_name: src.student_name || 'Unknown',\n    student_email: src.student_email || '',\n    message: src.message || '',\n    department: parsed.department || '',\n    type: parsed.type || '',\n    urgency: parsed.urgency || '',\n    summary: parsed.summary || '',\n    draft_reply: parsed.draft_reply || '',\n    parse_error: parse_error\n  }\n};"
+      },
+      "id": "79f410d5-1b73-46e8-ba0d-b65ac38c41dd",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b2000001-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.parse_error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9d7e0530-db74-492b-a99b-8d3128546a4b",
+      "name": "Valid AI Output?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1184,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c3000001-0000-4000-8000-000000000001",
+              "name": "status",
+              "value": "={{ $json.urgency === 'High' ? 'Escalated' : 'Open' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "d2f60bae-cbec-4a2d-ac32-6e4707d8fc96",
+      "name": "Set Status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1504,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4000001-0000-4000-8000-000000000001",
+              "name": "status",
+              "value": "MANUAL_TRIAGE_NEEDED",
+              "type": "string"
+            },
+            {
+              "id": "d4000001-0000-4000-8000-000000000002",
+              "name": "department",
+              "value": "Unassigned",
+              "type": "string"
+            },
+            {
+              "id": "d4000001-0000-4000-8000-000000000003",
+              "name": "urgency",
+              "value": "High",
+              "type": "string"
+            },
+            {
+              "id": "d4000001-0000-4000-8000-000000000004",
+              "name": "summary",
+              "value": "AI parsing failed — requires manual review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6ed3bfa5-5ea8-4a7c-b3cb-763d4a214ffe",
+      "name": "Manual Triage Fallback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1504,
+        288
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Student Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Student Intake": {
+      "main": [
+        [
+          {
+            "node": "Static FAQ Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Static FAQ Lookup": {
+      "main": [
+        [
+          {
+            "node": "Is FAQ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is FAQ?": {
+      "main": [
+        [
+          {
+            "node": "FAQ Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ Reply": {
+      "main": [
+        [
+          {
+            "node": "Save Ticket Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Valid AI Output?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid AI Output?": {
+      "main": [
+        [
+          {
+            "node": "Set Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Manual Triage Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Status": {
+      "main": [
+        [
+          {
+            "node": "Save Ticket Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Triage Fallback": {
+      "main": [
+        [
+          {
+            "node": "Save Ticket Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ae339d78-7df5-452c-afff-c146ef86bc1a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "df01824fcca512f7948e42c76d3a260672f955427c28a043f7d22a370987444b"
+  },
+  "nodeGroups": [],
+  "id": "TdDdegxCUSsufKa6",
+  "tags": []
+}
