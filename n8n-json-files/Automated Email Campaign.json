@@ -1,0 +1,149 @@
+{
+  "name": "Automated Email Campaign",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "26ada85b-5cde-4fb5-821c-43f8667fc661",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "info@igradlabs.com ",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.message }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          },
+          "ccList": "ncsanthosh7@gmail.com,santhoshskbe@gmail.com,sadeshcse.velalar@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "59d6b96d-2ae5-488c-b21f-efcaa7746878",
+      "name": "Send a message",
+      "webhookId": "780e3935-0ac4-4d82-aeb9-5fd51064065c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9iB58SC6AXThastp",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4c8b230-2ea7-48a7-bd9b-d91d24c30993",
+              "name": "subject",
+              "value": "Our Project Updates – Portfolio and Automation",
+              "type": "string"
+            },
+            {
+              "id": "08fd8334-b961-4037-86f6-089f98c8cdd2",
+              "name": "message",
+              "value": "Hello,  Please find our project updates below.  Portfolio: https://harshini392.github.io/] GitHub: https://github.com/harshini392 Blog:https://harshini392.github.io/n8n-workflow-documentation/=  Regards, Harshini",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "42740712-8d7c-4964-ab33-657fc767de5b",
+      "name": "Prepare Email Content"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "12X73XctUL0gFJUssA4w2ixKstHkOtNsq",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a91086fc-4e76-4deb-8335-496e4f43d607",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JEKnooUcfuerExy3",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Prepare Email Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Email Content": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f3dada57-62ea-46e4-90fc-427d65224448",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e98538eff510277876f59d638158e1c08f5f42378e173c8c4c9cbd8af06a075f"
+  },
+  "nodeGroups": [],
+  "id": "BwJcSlhW6hA9mGUJ",
+  "tags": []
+}
