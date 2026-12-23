@@ -1,0 +1,146 @@
+{
+  "name": "GitHub repo count (MCP)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9a3deb48-bcdc-4ee9-b020-bc303cdca0d3",
+      "name": "GitHub chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "2e5f0a9f-3151-4f1c-becf-7922a2471ec8"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a GitHub assistant. Use the github_user_profile tool (GET https://api.github.com/user) to answer questions about the user's GitHub account. The response has public_repos and owned_private_repos; report the total repo count as their sum, with the public/private breakdown. Do not guess; if the tool fails, say so."
+        }
+      },
+      "id": "c489589c-40f4-4ed1-bb80-b73ae4cafa7b",
+      "name": "GitHub Repo Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b85adcf8-79de-4b71-b669-d7d929f62930",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "U4CzSCHcqUVpzEZk",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "25d89e9f-df48-4a2b-a761-69b716e36a84",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/user",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        320
+      ],
+      "id": "550b0398-d012-456f-86a5-a0ea789bef9b",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "FVCdJBU2NxIp7oe6",
+          "name": "Bearer Auth account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GitHub chat": {
+      "main": [
+        [
+          {
+            "node": "GitHub Repo Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "GitHub Repo Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "GitHub Repo Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "GitHub Repo Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9d5bdf65-ce9e-463f-950b-817edd30446a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "df01824fcca512f7948e42c76d3a260672f955427c28a043f7d22a370987444b"
+  },
+  "nodeGroups": [],
+  "id": "fzpMoA6w1B0jEjWk",
+  "tags": []
+}
