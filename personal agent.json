@@ -1,0 +1,165 @@
+{
+  "name": "personal agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -336,
+        32
+      ],
+      "id": "aeb0330f-1ab9-42db-8520-2a69aaf5633b",
+      "name": "chatter",
+      "webhookId": "2fbde7cb-2b1f-4409-a14c-11148888549d"
+    },
+    {
+      "parameters": {
+        "content": "this workflow is for student research assistant agent",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "adac6362-8e99-4c3b-ac8a-b747c55e7bb0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete. helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        32
+      ],
+      "id": "25322635-3c6d-40b6-8317-e934600c2c63",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        240
+      ],
+      "id": "1e6e5251-dee4-4048-b553-8643343165b3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -96,
+        256
+      ],
+      "id": "7d3d5969-dd34-47ff-a25b-924ed1d8c68a",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "baseUrl": "https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.6,
+      "position": [
+        48,
+        240
+      ],
+      "id": "dfea3b04-0745-456b-bfe1-ad6966ccb366",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "chatter": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7099c172-c7a6-4d84-a31c-b3779bbd17fd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "399d79e078f2ea4b4f23deb3bc9152d91015ca96b5e4ce1a38c6b1bade74b07a"
+  },
+  "nodeGroups": [],
+  "id": "DVwdOAWL15WItMTM",
+  "tags": []
+}
