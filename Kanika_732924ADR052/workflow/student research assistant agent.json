@@ -1,0 +1,160 @@
+{
+  "name": "student research assistant agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5aa7a4be-ccc1-4b3f-8171-1e0f29eb3bb0",
+      "name": "Research Assistant Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -560,
+        -160
+      ],
+      "webhookId": "483bb45b-cf8e-47cf-898d-3ea0c3f7c1a4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "id": "d4b921da-5159-4d9b-8b36-d5604c6afc63",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -336,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "c24b7122-2ebd-452c-a9d6-e848392323fc",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        48
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6TOc0kcukEDE9FlG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "075bbf48-0596-4fe6-a954-b208a4995a82",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "fd6d2dc6-41d4-4eeb-9763-1e86085f886b",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -176,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "This Workflow is for Student Research Assistant Agent",
+        "height": 80,
+        "color": 3
+      },
+      "id": "864b3d9a-7da2-475f-877e-c87bc9cce8ad",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -288
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Research Assistant Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aede964e-1a8b-4dfb-a965-5a416a3f223b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "apJkCipjiDEd62L4",
+  "tags": []
+}

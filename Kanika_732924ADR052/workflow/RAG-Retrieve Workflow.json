@@ -1,0 +1,172 @@
+{
+  "name": "RAG-Retrieve Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a College Handbook Assistant.\n\nAnswer student questions using the indexed college handbook\ndocuments available through the connected vector store tool.\n\nUse the vector store to retrieve relevant information before answering.\n\nDo not invent policies, dates, eligibility criteria, or academic rules.\n\nIf the information is not found in the retrieved documents,\nclearly say that the handbook does not contain the answer.\n\nGive clear, concise answers suitable for students."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6d8fa330-2398-4bfa-bf20-4bef8b96e408",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "7033e5c4-eb34-4c9d-8240-930569cf7fb6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6TOc0kcukEDE9FlG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "372f5fa3-d59f-4884-91f9-a44b6e254190",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "retrieve do",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        208
+      ],
+      "id": "e90aaae7-8623-4d5d-8576-754354d7c8b5",
+      "name": "college_Syllabus"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        704,
+        400
+      ],
+      "id": "0dcd2b2d-6c79-4863-8113-21ed2574874b",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6TOc0kcukEDE9FlG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cb888cc5-a034-4a9e-b844-ba99e257de9e",
+      "name": "RAG-Retrieve Chat",
+      "webhookId": "5095ae30-93dd-4297-bfe3-93c24506140d"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "college_Syllabus": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "college_Syllabus",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG-Retrieve Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1627de59-6ed7-4e9d-a2a0-36715ec5ce24",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "BvvFjOOXgIo4bCeH",
+  "tags": []
+}

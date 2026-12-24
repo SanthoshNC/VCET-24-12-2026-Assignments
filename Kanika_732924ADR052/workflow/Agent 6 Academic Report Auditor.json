@@ -1,0 +1,180 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "36866877-527a-41ca-aaf0-e919e1b4df41",
+      "name": "AttendWise-Agent 6 Auditor"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "id": "144714ef-a2e0-47ea-bf93-e0f8f7555014",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "vjsTl4az9cSIe5WE",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create the Final Academic Risk Report from Agent 5's output below:\n\nS101: Attendance 92%, Marks 85, Risk Low, Action: Maintain progress\nS102: Attendance 68%, Marks 42, Risk High, Action: Mentoring & attendance follow-up\nS103: Attendance 76%, Marks 55, Risk Medium, Action: Monitor progress\nS104: Attendance 48%, Marks 30, Risk High, Action: Priority faculty review\nS105: Attendance 88%, Marks 72, Risk Low, Action: Peer mentoring\n\nVerify the total student count and High/Medium/Low counts using the Calculator tool, then return a clean HTML report only (no markdown backticks).",
+        "options": {
+          "systemMessage": "You are Agent 6 (Report Generator) for AttendWise AI. Take Agent 5's result and generate a clean, faculty-ready HTML Academic Risk Report with: (1) Executive Summary counts, (2) Student-wise Table, and (3) Priority Faculty Actions (advisory only)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e4ef9765-58c2-42cc-91e1-66eb2a80b6f2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        208
+      ],
+      "id": "eb1ddae9-f719-4c00-9f18-54bfcafcb299",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "attendwise-agent6"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        256
+      ],
+      "id": "ca2fb4e1-4733-4e37-be27-d5779c20d23b",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "output",
+        "options": {
+          "fileName": "AttendWise_Report.html"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        0
+      ],
+      "id": "389b3bcc-4d08-45b9-a148-9bed68c8667e",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "content": "### Agent 6 — Academic Report Auditor\n- **Input:** Consolidated output from Agent 5 (covering Agents 1–5)\n- **Task:** Verifies consistency between evidence, flags, and recommendations; generates final HTML report.\n- **Output:** `AttendWise_Report.html` (Faculty-ready audit report).",
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        -208
+      ],
+      "typeVersion": 1,
+      "id": "371778b9-6527-40a9-ad96-eda8968d3ea9",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AttendWise-Agent 6 Auditor": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "99d458c2-3e11-4841-9da0-fccf98cb9d2a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "teJSJ6XX6tdWBPd7",
+  "tags": []
+}

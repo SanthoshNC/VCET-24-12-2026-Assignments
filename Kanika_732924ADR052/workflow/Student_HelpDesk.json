@@ -1,0 +1,555 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5455169-0e1a-40a2-995a-0a8043fb321e",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { request_id: \"REQ-101\", name: \"Arun\", email: \"arun@college.edu\", complaint: \"Exam hall projector broken, exam starts in 15 mins\" } },\n  { json: { request_id: \"REQ-101\", name: \"Arun\", email: \"arun@college.edu\", complaint: \"Exam hall projector broken, exam starts in 15 mins\" } },\n  { json: { request_id: \"REQ-102\", name: \"Priya\", email: \"priya@college.edu\", complaint: \"Hostel Wi-Fi is slow since yesterday\" } },\n  { json: { request_id: \"REQ-103\", name: \"Karthik\", email: \"invalid-email\", complaint: \"Need bonafide certificate\" } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a8b48619-2f67-4398-869c-a2e0f01eef29",
+      "name": "Sample Complaints"
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen = new Set();\nreturn $input.all().map((item) => {\n  const id = String(item.json.request_id || \"\").trim();\n  const isDup = id !== \"\" && seen.has(id);\n  if (!isDup && id !== \"\") seen.add(id);\n  return {\n    json: {\n      ...item.json,\n      is_duplicate: isDup,\n      dup_status: isDup ? \"BLOCKED_DUPLICATE\" : \"NEW_REQUEST\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2445c206-c763-4a97-af97-4dca2572bbf2",
+      "name": "Duplicate Check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5037215c-9489-4703-ba69-40f3a5d65c76",
+              "leftValue": "={{ $json.is_duplicate }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "cdcda699-339f-4515-9df7-c6777e6ff900",
+      "name": "Is New?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2076614b-cb71-47ba-90ef-cecd2ec17ae2",
+              "name": "status ",
+              "value": "Duplicate Blocked",
+              "type": "string"
+            },
+            {
+              "id": "2b437b60-93b4-42da-b30a-0e28fb4fe5e1",
+              "name": "message",
+              "value": "=Ticket already exists for {{ $json.request_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        96
+      ],
+      "id": "27593b7b-252e-44a6-8f11-1195840712f8",
+      "name": "Duplicate Blocked"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a college helpdesk classifier. Return ONLY valid JSON (no markdown, no backticks, no extra text) with these exact keys:\n{\n  \"department\": \"Hostel | Academics | Exam | IT | Fees | General\",\n  \"urgency\": \"High | Medium | Low\",\n  \"summary\": \"short one-line summary\"\n}\n\nComplaint: {{ $json.complaint }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "86153936-d9a6-438e-a812-fe427cedb666",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        80
+      ],
+      "id": "77e044ed-261c-4463-914e-d2e4e82d39a3",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5b01765e-bc1b-443f-b390-2e52f85c489a",
+              "name": "status",
+              "value": "FAILED - Needs Recovery",
+              "type": "string"
+            },
+            {
+              "id": "2fc52998-23bc-421d-9c82-e770ccc4ccd6",
+              "name": "error_detail",
+              "value": "={{ $json.error?.message || $json.error || \"LLM step failed\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d9479a33-f86b-455c-9624-697b225e2ad7",
+              "name": "recovery_note",
+              "value": "Check Executions tab and re-run safely",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "906c58ac-5f7f-463a-ac1f-8009bc5868b5",
+      "name": "Error Falback"
+    },
+    {
+      "parameters": {
+        "jsCode": "const originals = $('Is New?').all();\nreturn $input.all().map((item, i) => {\n  const raw = String(item.json.text || item.json.output || \"\")\n    .replace(/```json|```/gi, \"\")\n    .trim();\n  let parsed = {};\n  try {\n    parsed = JSON.parse(raw);\n  } catch (e) {\n    parsed = { department: \"\", urgency: \"\", summary: \"Invalid JSON\" };\n  }\n  const orig = originals[i]?.json || {};\n  return {\n    json: {\n      ticket_id: `TKT-${orig.request_id || i + 1}`,\n      request_id: orig.request_id || \"\",\n      name: orig.name || \"\",\n      email: orig.email || \"\",\n      complaint: orig.complaint || \"\",\n      department: parsed.department || \"\",\n      urgency: parsed.urgency || \"\",\n      summary: parsed.summary || \"\",\n      status: \"Open\"\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        -192
+      ],
+      "id": "c30cbd57-0205-4398-993f-2e667b220a02",
+      "name": "Parse Ticket"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2bebc821-dec0-4fe0-afa2-5a1b91a00034",
+              "leftValue": "={{ $json.department }}",
+              "rightValue": "is not empty",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "357a76f5-c5f8-4ccb-842e-91c4de724039",
+              "leftValue": "={{ $json.urgency }}",
+              "rightValue": "is not empty",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f2415eb0-e82c-42e9-8a6b-fe7e48c3b78f",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        -192
+      ],
+      "id": "d52f5c8a-66aa-4e5e-8f97-5dad45bf1dc5",
+      "name": "Valid Check"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fca2f467-07ca-41d8-9f70-8dba2fa22509",
+              "name": "status",
+              "value": "Invalid Input - Needs Review",
+              "type": "string"
+            },
+            {
+              "id": "c1211fab-6477-4989-a746-55b63f22c5c2",
+              "name": "message",
+              "value": "=Missing fields or invalid email for {{ $json.request_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1712,
+        -48
+      ],
+      "id": "96f7505f-4562-4c2c-80d9-666b570a377a",
+      "name": "Invalid Data"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "eb9d787a-f67a-475e-bcc2-4f49b93e3137",
+              "leftValue": "={{ $json.urgency }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1792,
+        -208
+      ],
+      "id": "97a07928-007a-43a5-b4a5-b4a22d80621c",
+      "name": "Is Urgent?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d9ea65f5-19c0-4d36-843c-47efcdacae72",
+              "name": "priority",
+              "value": "URGENT - ESCALATE",
+              "type": "string"
+            },
+            {
+              "id": "8e4cd2e9-6bcc-49b7-ac5e-7bc6cf1038c6",
+              "name": "to",
+              "value": "={{ $json.department }} Head",
+              "type": "string"
+            },
+            {
+              "id": "5be524de-b3cd-424f-9fc4-17f092691abb",
+              "name": "subject",
+              "value": "=URGENT [{{ $json.ticket_id }}]: {{ $json.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "f0ab2a02-9f8c-441c-bae4-dacf5145e060",
+              "name": "escalation_draft",
+              "value": "=Urgent complaint from {{ $json.name }} ({{ $json.email }}): {{ $json.complaint }}. Review and send manually.",
+              "type": "string"
+            },
+            {
+              "id": "e001c76f-39ad-4568-9b62-cb2de1cfe93d",
+              "name": "student_ack",
+              "value": "=Ticket {{ $json.ticket_id }} logged as High urgency and prepared for {{ $json.department }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2016,
+        -304
+      ],
+      "id": "02a64fba-6008-412a-91ae-c2c02e73229c",
+      "name": "Urgent Escalation Draft"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "997c2c71-efc8-479f-acbd-8ecb660756dd",
+              "name": "priority",
+              "value": "NORMAL",
+              "type": "string"
+            },
+            {
+              "id": "f194b516-5e27-4389-8f0f-22c40d46d4dd",
+              "name": "ticket_id",
+              "value": "={{ $json.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "d99d9fed-2107-41d6-8259-402634da7cb3",
+              "name": "reply_draft",
+              "value": "=Hi {{ $json.name }}, your complaint is logged under {{ $json.ticket_id }} ({{ $json.department }}). Summary: {{ $json.summary }}. Status: Open.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2016,
+        -112
+      ],
+      "id": "0e997f84-37af-49c1-b19d-8916c3ecc697",
+      "name": "Normal Reply Draft"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1648,
+        -368
+      ],
+      "id": "b6a1177c-1fc1-4bb3-890a-e1088db03d06",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Sample Complaints",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Complaints": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate Check": {
+      "main": [
+        [
+          {
+            "node": "Is New?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New?": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Duplicate Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Parse Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Falback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Ticket": {
+      "main": [
+        [
+          {
+            "node": "Valid Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid Check": {
+      "main": [
+        [
+          {
+            "node": "Is Urgent?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Urgent?": {
+      "main": [
+        [
+          {
+            "node": "Urgent Escalation Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normal Reply Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normal Reply Draft": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "de6db85d-7e97-44ed-93c5-9da83defefe8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "ekeGHMkwRGTfJh3l",
+  "tags": []
+}

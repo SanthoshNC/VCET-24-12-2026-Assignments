@@ -1,0 +1,167 @@
+{
+  "name": "N8N MCP Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "23998d7d-d88a-4c46-96db-8cdb9749bb70",
+      "name": "Research Assistant Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -560,
+        -160
+      ],
+      "webhookId": "53b1da83-3dd9-4af4-8446-5146ffae96bf"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "id": "02305b08-d5b1-4417-bc97-20284ccdcdfa",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -336,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "b5f28021-e807-4e15-b6a3-27bae495619b",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -336,
+        32
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6TOc0kcukEDE9FlG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "e7d58e15-e6a0-4ed9-b131-a7e4a8eda12c",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -240,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "content": "This Workflow is for Student Research Assistant Agent",
+        "height": 80,
+        "color": 3
+      },
+      "id": "089b6fac-d0a6-47ad-a835-16b15be0aa5c",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "search_repositories",
+          "list_repository_collaborators",
+          "get_file_contents"
+        ],
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        96
+      ],
+      "id": "d182f91a-06ea-4807-92cb-cd43672cff5b",
+      "name": "MCP Client",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "zaU9TA2hvES4ynEk",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Research Assistant Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d16946d6-4c4d-4883-8114-bfdb46aadeb3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "7Q0i2X5hhqo2OsMU",
+  "tags": []
+}

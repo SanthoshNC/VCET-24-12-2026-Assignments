@@ -1,0 +1,56 @@
+{
+  "name": "Own MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "Calculator-info"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6fcfd86f-2163-4d1b-a48b-e7389f0beb46",
+      "name": "Calculator-info",
+      "webhookId": "fe4c52d5-2190-497a-9b88-41257d436762"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        144,
+        208
+      ],
+      "id": "5444abfc-48eb-4278-9d29-7c48d0204baa",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Calculator-info",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8da12f39-ec30-4f1a-a718-85ad9ccc1f58",
+  "meta": {
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "7TQjykl4UgFxbeNq",
+  "tags": []
+}

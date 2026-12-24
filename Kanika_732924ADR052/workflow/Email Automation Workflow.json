@@ -1,0 +1,68 @@
+{
+  "name": "Email Automation Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7234a3da-e646-4cfa-be71-87a09db2034f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "sendTo": "info@igradlabs.com",
+        "subject": "AI Engineering Assignment Submission - Kanika D - 732924ADR052 - AIDS- 'A'",
+        "message": "Dear Sir,\n\nGreetings! I am Kanika D (Roll No: 732924ADR052, B.Tech AI & DS - Section 'A').\n\nPlease find my AI Engineering Value Added Course assignment deliverables organized below for your review:\n\n1. Portfolio Website:\nhttps://kanika1707-d.github.io/kanika-portfolio/\n\n2. Technical Blog (Medium):\nhttps://medium.com/@dkanika1703/from-foundations-to-agentic-systems-key-takeaways-from-my-ai-engineering-course-days-1-3-737de3108bb7\n\n3. n8n AI Workflows (GitHub Repository):\nhttps://github.com/KANIKA1707-D/n8n-ai-workflows\n\n4. AI Engineering Meme:\nhttps://drive.google.com/file/d/15Jzax8R9IFgTmtfLe7DtrvcGtWquq3EL/view?usp=drive_link\n\nThank you for the informative and practical sessions.\n\nWarm regards,\nKanika D\nRoll No: 732924ADR052\nB.Tech AI & DS - Section 'A'",
+        "options": {
+          "ccList": "ncsanthosh7@gmail.com, santhoshskbe@gmail.com, sadeshcse.velalar@gmail.com,dkanika1703@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "77b874ec-0759-499c-a4b9-0373ead7b4da",
+      "name": "Send a message",
+      "webhookId": "ae546afa-1df8-4cc8-9999-dd59929398a8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lYTRxoieT2nV2Tr8",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b0c5a8ce-0f72-45ac-8dc8-82f5cfd756f4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "825c0964beb046a39019f7bb9c0fb34cd867bcf52b70fe9fea74e40e474a4e43"
+  },
+  "nodeGroups": [],
+  "id": "mR9PM0uyBKMkTEAE",
+  "tags": []
+}
