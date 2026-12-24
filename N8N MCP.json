@@ -1,0 +1,160 @@
+{
+  "name": "N8N MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Workflow Automation\n"
+      },
+      "id": "abca7d96-9a2b-4672-8a8d-4274720c370f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ab4f2e30-1931-48e9-aa6c-cc794b4f7667",
+      "name": "MCP chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -144,
+        -32
+      ],
+      "webhookId": "c4b2874d-cdd7-46d9-a282-5a779ee606b4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete.\n8. If the Wikipedia tool returns a 404 or no page, tell the student that no Wikipedia page was found for that topic, and suggest a more specific term or offer a clearly labeled general explanation."
+        }
+      },
+      "id": "8dc89d6b-005b-4553-aeeb-562e0bbf2cda",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        80,
+        -32
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a56ebccc-0f0f-4d5f-b8e4-9f5b606c3103",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "id": "8fd65f53-4c58-4f32-b3a5-6bbc2e211d6a",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        176
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "9mdrmqFXecglv8A6",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        -48,
+        176
+      ],
+      "id": "96b41a30-1cf1-4a55-9f23-7fbcbbb8e825",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MCP chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d44fe501-8cd7-46c6-99d6-1340213c51ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b45dc1e1fdcdaed97403a3772c5a3e380eedbfa1579aed273f04f81cda69924"
+  },
+  "nodeGroups": [],
+  "id": "gOo9IgcgAXbbLPkp",
+  "tags": []
+}

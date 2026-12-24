@@ -1,0 +1,160 @@
+{
+  "name": "EDITH",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ef773f8b-faa3-49c2-b589-ce89a7cc2ee1",
+      "name": "OP Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -144,
+        -32
+      ],
+      "webhookId": "ac3bdd46-4636-4982-b1bc-8439dc99e48e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete.\n8. If the Wikipedia tool returns a 404 or no page, tell the student that no Wikipedia page was found for that topic, and suggest a more specific term or offer a clearly labeled general explanation."
+        }
+      },
+      "id": "8baf8af3-c4cc-4262-ae05-5970ad51206f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        80,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "d16f2da7-f50f-429e-a9da-b92dd45276ae",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        176
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bk73avWESqCBpooK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "86e9f434-47e3-44d5-b0d0-fc2e32838af9",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research')}}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "89e80b34-4021-4141-a9d3-ace21dd63ce3",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "content": "Workflow Automation\n"
+      },
+      "id": "7b00c70b-d7a6-4795-baed-438ced6ff51f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -64
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OP Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "28c9a678-0323-43b9-8b0c-56646e5c8090",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b45dc1e1fdcdaed97403a3772c5a3e380eedbfa1579aed273f04f81cda69924"
+  },
+  "nodeGroups": [],
+  "id": "fLBZOcILX8tKmx7P",
+  "tags": []
+}
