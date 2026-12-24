@@ -1,0 +1,150 @@
+{
+  "name": "n8n-MCP demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7f19d65c-fe2c-49d1-a93c-8684295dbddc",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "96429abd-c8a4-4b35-8c84-c167793c4885"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Your job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "id": "4846e7b2-6bc9-4d3e-927e-71b8512bf002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d26a4c54-8ae2-4c66-8d23-300279effb8a",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "get_me",
+          "search_repositories"
+        ],
+        "options": {}
+      },
+      "id": "f72854b1-466a-4f05-98c0-915c70c789ad",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        512,
+        176
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "JY3L842NReiY02PH",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "247f7efa-6750-440b-b2b0-e1ea4e3f6569",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Z13b4YDbQwAPUtJu",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8c28c993-eed9-4e28-ab4b-ef00ecc64326",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c61e5d1c1e4cb6ef3144232796ae936fd3539ecb245420ac77a05a034edbe73b"
+  },
+  "nodeGroups": [],
+  "id": "tFEFhVnQdL7PEB6z",
+  "tags": []
+}
