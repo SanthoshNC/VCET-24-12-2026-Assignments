@@ -1,0 +1,588 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Student Feedback Upload",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "feedback_csv",
+              "fieldType": "file",
+              "acceptFileTypes": ".csv"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "163f599e-3ac2-4b0b-854f-f24581bc9c1c",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -48,
+        0
+      ],
+      "webhookId": "51a85eea-59fe-43f9-88a3-8b7e7db2be5b"
+    },
+    {
+      "parameters": {
+        "binaryPropertyName": "feedback_csv",
+        "options": {}
+      },
+      "id": "80f2b7be-dc4f-4dfc-825e-a5ae1a355cc3",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "73bb183b-f0a5-4d87-a97a-3602111116f4",
+              "leftValue": "={{ $json.student_id }} ",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1f0121b9-a011-4e73-ba03-7855a461ba9e",
+              "leftValue": "={{ $json.comment }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4290fa45-d61d-40a1-809a-35c3b1ca9bad",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sanitize",
+        "text": "=Text: {{ $json.comment }}",
+        "guardrails": {
+          "pii": {
+            "value": {
+              "type": "selected",
+              "entities": [
+                "PHONE_NUMBER"
+              ]
+            }
+          },
+          "customRegex": {
+            "regex": [
+              {
+                "name": "PHONE_IN",
+                "value": "\\b\\d{5}[\\s-]?\\d{5}\\b"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ed6fe291-618d-4337-9bbc-b78c32995508",
+      "name": "Guardrails",
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const list = $input.all().map((it, i) =>\n  `${i}. ${it.json.guardrailsInput.replace(/^Text:\\s*/, '')}`);\nreturn [{ json: { list: list.join('\\n') } }];"
+      },
+      "id": "9d93d739-0068-4262-95a7-e477c3087cd6",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Classify each numbered student feedback comment below into a short topic (e.g. Canteen, Hostel Wi-Fi, Events, Academics, Safety, Transport, Facilities). Detect the language of each comment (e.g. English, Hindi, Tamil, Telugu) and translate non-English comments to English in the \"comment\" field.\nReturn ONLY a JSON array, no other text. Each element: {\"n\": <the number of the comment>, \"topic\": \"<topic>\", \"language\": \"<detected language name in English>\", \"comment\": \"<English comment>\"}.\n\nComments:\n{{ $json.list }}",
+        "batching": {}
+      },
+      "id": "4199ce7e-b54a-4913-8b27-41b1a6073047",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "09fe9eff-165c-4458-9a1a-ac73a9eb5a6f",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bk73avWESqCBpooK",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json.text;\nconst rows = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));\nconst src = $('Filter').all();\nreturn rows.map(r => ({ json: {\n  student_id: src[r.n].json.student_id,\n  topic: r.topic,\n  language: r.language || 'Unknown',\n  original_comment: src[r.n].json.comment,\n  comment: r.comment\n}}));"
+      },
+      "id": "e2ed02cf-6524-4673-bea4-a773b0ef887a",
+      "name": "Code in JavaScript1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "DKG0W4KBp67eBDxL",
+          "mode": "list",
+          "cachedResultName": "DataBase",
+          "cachedResultUrl": "/projects/M0n2493gy0FuYL1w/datatables/DKG0W4KBp67eBDxL"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "student_id": "={{ $json.student_id }}",
+            "topic": "={{ $json.topic }}",
+            "comment": "={{ $json.comment }}",
+            "language": "={{ $json.language }}",
+            "original_comment": "={{ $json.original_comment }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "original_comment",
+              "displayName": "original_comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comment",
+              "displayName": "comment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b1bc1ce1-b044-4e00-8a85-215a8530a52f",
+      "name": "Insert row",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "DKG0W4KBp67eBDxL",
+          "mode": "list",
+          "cachedResultName": "DataBase",
+          "cachedResultUrl": "/projects/M0n2493gy0FuYL1w/datatables/DKG0W4KBp67eBDxL"
+        },
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "id": "847de580-efd5-4bde-b619-89096fb5648f",
+      "name": "Get row(s)",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1920,
+        0
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "aggregation": "countUnique",
+              "field": "student_id"
+            },
+            {
+              "aggregation": "concatenate",
+              "field": "comment"
+            }
+          ]
+        },
+        "fieldsToSplitBy": "topic",
+        "options": {}
+      },
+      "id": "03f14d2f-5c65-4fee-88e6-5ddcd975163b",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.summarize",
+      "typeVersion": 1.1,
+      "position": [
+        2144,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f34b2d5c-c5ce-4293-86d3-0909535f1dc5",
+              "name": "priority",
+              "value": "={{ $json.topic === 'Safety' ? 'Urgent' : $json.unique_count_student_id >= 5 ? 'High' : $json.unique_count_student_id >= 3 ? 'Medium' : 'Low' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f4221e3e-8ae8-454e-af13-eb831b8706f0",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2368,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "path": "feedback-analytics-dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "601813d2-05b1-4a73-a92a-12d1a6088ec8",
+      "name": "Dashboard Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        320
+      ],
+      "webhookId": "ad98f0e4-4157-4124-a21c-93fe11c20ae2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "DKG0W4KBp67eBDxL",
+          "mode": "list",
+          "cachedResultName": "DataBase",
+          "cachedResultUrl": "/projects/M0n2493gy0FuYL1w/datatables/DKG0W4KBp67eBDxL"
+        },
+        "filters": {
+          "conditions": []
+        },
+        "returnAll": true
+      },
+      "id": "a53c97fe-363b-482e-a60b-99055718543f",
+      "name": "Get all feedback",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        320
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(r => r.student_id);\nconst esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst count = (key) => { const m = {}; rows.forEach(r => { const k = r[key] || 'Unknown'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };\nconst bars = (entries) => { const max = entries.length ? entries[0][1] : 1; return entries.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td style=\"width:60%\"><div style=\"background:#4f46e5;height:16px;width:' + Math.round(v / max * 100) + '%\"></div></td><td>' + v + '</td></tr>').join(''); };\nconst students = new Set(rows.map(r => r.student_id)).size;\nconst recent = rows.slice(-10).reverse().map(r => '<tr><td>' + esc(r.student_id) + '</td><td>' + esc(r.topic) + '</td><td>' + esc(r.language) + '</td><td>' + esc(r.comment) + '</td></tr>').join('');\nconst html = '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Feedback Analytics Dashboard</title><style>body{font-family:sans-serif;max-width:900px;margin:24px auto;padding:0 16px}table{width:100%;border-collapse:collapse;margin-bottom:24px}td,th{padding:6px;border-bottom:1px solid #ddd;text-align:left}.kpi{display:inline-block;margin-right:32px}.kpi b{font-size:32px;display:block}</style></head><body><h1>Feedback Analytics Dashboard</h1><div class=\"kpi\"><b>' + rows.length + '</b>Total comments</div><div class=\"kpi\"><b>' + students + '</b>Unique students</div><div class=\"kpi\"><b>' + count('language').length + '</b>Languages</div><h2>Comments by topic</h2><table>' + bars(count('topic')) + '</table><h2>Comments by language</h2><table>' + bars(count('language')) + '</table><h2>Latest comments (English translation)</h2><table><tr><th>Student</th><th>Topic</th><th>Language</th><th>Comment</th></tr>' + recent + '</table></body></html>';\nreturn [{ json: { html } }];"
+      },
+      "id": "d256a666-63f5-4d22-9eef-82744b37c6b5",
+      "name": "Build dashboard HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d3aa9bd2-c49f-4335-8048-551cad150d30",
+      "name": "Respond with dashboard",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardrails": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Get all feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get all feedback": {
+      "main": [
+        [
+          {
+            "node": "Build dashboard HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build dashboard HTML": {
+      "main": [
+        [
+          {
+            "node": "Respond with dashboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "38abd73e-6b37-450c-9b6c-1398fb71d5d6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0b45dc1e1fdcdaed97403a3772c5a3e380eedbfa1579aed273f04f81cda69924"
+  },
+  "nodeGroups": [],
+  "id": "5VidhJ1nGwcBgWa7",
+  "tags": []
+}
