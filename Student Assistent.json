@@ -1,0 +1,171 @@
+{
+  "name": "Student Assistent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a35ac1c4-3757-4fb8-96ea-905e4eed6e03",
+      "name": "Student chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ad955db7-540e-4c32-bf0a-67d8d7eff181"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete.\n"
+        }
+      },
+      "id": "2ca0f934-8be1-46a4-9252-78bf22a8d39e",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "eaff9b31-eca6-4751-874c-de3d6b2081cc",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        192
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "phoGJeKzKCvxGyoo",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "89850501-0bda-4a8e-9009-328d7ef29b8f",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch a Wikipedia summary for a topic. Pass a short Wikipedia article title such as Taj Mahal, not a full sentence.",
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ encodeURIComponent($fromAI('topic', 'Short Wikipedia article title, e.g. Taj Mahal')) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "n8n-student-assistant/1.0 (aidssanthosh@gmail.com)"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {},
+        "optimizeResponse": true
+      },
+      "id": "30903b3b-a588-421d-b281-211668e36675",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        416,
+        208
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "content": "This workflow is to automate the email ",
+        "height": 80,
+        "width": 160
+      },
+      "id": "9377845e-8803-4cd0-88b6-45c4e1d886e3",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        -96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Student chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c4e14e7e-de60-4879-86bc-b727f028c210",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "44177408021a0554e7dc83f54a28cdbd17eed548d07f59fde779754289ac0c28"
+  },
+  "nodeGroups": [],
+  "id": "5nKj61KMpV0PJHBq",
+  "tags": []
+}

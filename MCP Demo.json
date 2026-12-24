@@ -1,0 +1,179 @@
+{
+  "name": "MCP Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a408596a-af03-499a-947d-925e7ed58c3c",
+      "name": "Student chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -96,
+        -32
+      ],
+      "webhookId": "8a149992-eff0-4bfd-8554-e0b9c8ca8ee4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete.\n"
+        }
+      },
+      "id": "675462da-8133-4499-8473-e0d3a2748de2",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "ef91d634-2700-42d5-b2a8-ef72efd0be22",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        176
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "phoGJeKzKCvxGyoo",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "47b3d303-1dc4-46dc-bde7-ff821e80c2fd",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "search_repositories",
+          "search_code",
+          "get_file_contents",
+          "list_commits",
+          "get_commit",
+          "list_issues",
+          "issue_read",
+          "search_issues",
+          "list_pull_requests",
+          "pull_request_read",
+          "search_pull_requests",
+          "get_latest_release",
+          "list_releases",
+          "list_branches",
+          "get_me"
+        ],
+        "options": {}
+      },
+      "id": "b62b884f-c13d-44a8-99c6-c1e140bd6add",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        208
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "CvEAkbfoUMc6Zf42",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "This workflow is to automate the email ",
+        "height": 80,
+        "width": 160
+      },
+      "id": "e0c2d07b-b6c1-41c0-a928-a66e2d9d2603",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -128
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Student chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "88bd6cb6-401e-4373-b8b4-4d1fed92b73a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "44177408021a0554e7dc83f54a28cdbd17eed548d07f59fde779754289ac0c28"
+  },
+  "nodeGroups": [],
+  "id": "pEgi7X2sIvxShLVX",
+  "tags": []
+}
