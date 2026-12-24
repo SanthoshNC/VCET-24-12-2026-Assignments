@@ -1,0 +1,152 @@
+{
+  "name": "agentic rag",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Rag demo",
+        "formDescription": "Rag demo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "input_pdf",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -1328,
+        -48
+      ],
+      "id": "177d533f-7b5d-4a6d-8f12-e629706607ce",
+      "name": "On form submission",
+      "webhookId": "a9d9ae4c-3e7d-4119-8ad4-0a33c5cd27c2"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "=input_pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        -1088,
+        -192
+      ],
+      "id": "4ce4fd96-7330-4008-94f6-b1615208b8a1",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -736,
+        -192
+      ],
+      "id": "2a846c47-d34f-4ab3-8698-8854ce2160a0",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        128
+      ],
+      "id": "f4e65dc4-cbac-4599-b87c-a7a39b40b5e1",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1EcA4YUsLsp9c1az",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -560,
+        80
+      ],
+      "id": "c2f27cf8-5017-4ded-875b-8c077ec8ff15",
+      "name": "Default Data Loader"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "49e5a009-3a3b-4598-8124-9178c8d11309",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "64137acaed31186390044286dc875f4bd239fd5380bf3d82af396ddabd3a799e"
+  },
+  "nodeGroups": [],
+  "id": "tWCWiicWnAuXoTK5",
+  "tags": []
+}
