@@ -1,0 +1,175 @@
+{
+  "name": "RAG-retrive workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e2b6b9b5-86e3-41cc-a099-dc0f82a0b9dc",
+      "name": "Student chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1072,
+        -64
+      ],
+      "webhookId": "f328a61c-8bdd-4c42-b1a3-f9a1cdcb300b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "id": "b1dcd316-4b87-43ca-bbe9-fc3650ed8fcc",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -848,
+        -64
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "62f8cdf3-a0f2-4faf-8ee5-a538ef158a13",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -976,
+        144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3YatocfRVhFFfmp9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "2f17b1d6-be0b-44c7-9c2e-abdfdb958df9",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -832,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "You are a College Handbook Assistant.\n\nAnswer student questions using the indexed college handbook\ndocuments available through the connected vector store tool.\n\nUse the vector store to retrieve relevant information before answering.\n\nDo not invent policies, dates, eligibility criteria, or academic rules.\n\nIf the information is not found in the retrieved documents,\nclearly say that the handbook does not contain the answer.\n\nGive clear, concise answers suitable for students.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "c1d24dca-bf68-4cb5-9be5-30c6e7a5a578",
+      "name": "college_handbook",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -464,
+        -128
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "09910b30-5bcf-4a3f-9bca-5e1366284f3f",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3YatocfRVhFFfmp9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Student chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "college_handbook": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "college_handbook",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d87f56ef-ac01-4cd9-94dd-6c5a8b3a7fc6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f0b3cbbf5c4b7748761311a4ecfb37070f9448feb6d5504cc1b116c3a1224942"
+  },
+  "nodeGroups": [],
+  "id": "Gg515qGNbQxZhW1u",
+  "tags": []
+}
