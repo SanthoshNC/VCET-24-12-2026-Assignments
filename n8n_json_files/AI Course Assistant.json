@@ -1,0 +1,658 @@
+{
+  "name": "AI Course Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi! I am your AI Course Assistant. Ask me a question about the study material.",
+        "options": {
+          "loadPreviousSession": "notSupported",
+          "responseMode": "responseNodes"
+        }
+      },
+      "id": "a746f807-c894-4e04-bf97-46cda5935f2b",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -320,
+        -128
+      ],
+      "webhookId": "13b284f3-cae2-4b27-ab91-e8c94a51eba8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "sessionId",
+              "value": "=student_{{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "question",
+              "value": "={{ String($json.chatInput || \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "receivedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e921dd5a-a172-4431-ad5b-e6c72ae92457",
+      "name": "Prepare Student Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -80,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "studyMaterial",
+              "value": "[Document: Biology Basics | Page: 1]\nPhotosynthesis is the process by which green plants, algae and some bacteria convert light energy into chemical energy. It takes place mainly in the chloroplasts of leaf cells.\n\nThe overall equation is: carbon dioxide + water + light energy -> glucose + oxygen.\n\n[Document: Biology Basics | Page: 2]\nChlorophyll is the green pigment inside chloroplasts. It absorbs mostly red and blue light and reflects green light, which is why leaves look green.\n\nExample: A plant placed in a dark room cannot carry out photosynthesis because there is no light energy, so it cannot make glucose.\n\n[Document: Biology Basics | Page: 3]\nCellular respiration is the process that releases energy from glucose. It happens in the mitochondria and uses oxygen. Its products are carbon dioxide, water and energy (ATP).",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "b06bf792-0c92-4654-b87f-4294ed9261b3",
+      "name": "Study Material Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        112,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $('Study Material Input').first().json;\nconst question = String(input.question || '').trim();\nconst material = String(input.studyMaterial || '');\n// ---- per-student conversation history (kept in workflow static data, keyed by session ID) ----\nconst sd = $getWorkflowStaticData('global');\nconst store = sd.courseAssistantHistory || {};\nconst turns = Array.isArray(store[input.sessionId]) ? store[input.sessionId] : [];\nconst lines = [];\nconst userQuestions = [];\nfor (const t of turns) {\n  lines.push('Student: ' + t.q);\n  lines.push('Assistant: ' + t.a);\n  userQuestions.push(String(t.q));\n}\nconst historyText = lines.join('\\n');\nconst previousQuestion = userQuestions.length ? userQuestions[userQuestions.length - 1] : '';\n\n// ---- split study material into sections with document/page references ----\nconst sections = [];\nlet doc = 'Study material';\nlet page = null;\nlet buffer = [];\nconst MAX = 800;\nfunction flush() {\n  const text = buffer.join('\\n').trim();\n  buffer = [];\n  if (!text) return;\n  const paras = text.split(/\\n\\s*\\n/);\n  let cur = '';\n  for (const p of paras) {\n    const para = p.trim();\n    if (!para) continue;\n    if (cur && (cur.length + para.length) > MAX) {\n      sections.push({ id: sections.length + 1, document: doc, page: page, text: cur });\n      cur = '';\n    }\n    cur = cur ? cur + '\\n\\n' + para : para;\n  }\n  if (cur) sections.push({ id: sections.length + 1, document: doc, page: page, text: cur });\n}\nfor (const line of material.split(/\\r?\\n/)) {\n  const h = line.match(/^\\s*\\[\\s*Document:\\s*(.+?)\\s*(?:\\|\\s*Page:\\s*(\\S+)\\s*)?\\]\\s*$/i);\n  if (h) { flush(); doc = h[1]; page = h[2] || null; }\n  else buffer.push(line);\n}\nflush();\n\nreturn [{ json: {\n  sessionId: input.sessionId,\n  question,\n  questionMissing: question.length === 0,\n  materialEmpty: sections.length === 0,\n  sections,\n  sectionCount: sections.length,\n  historyText,\n  previousQuestion,\n  processingStatus: sections.length ? 'sections_created' : 'no_material',\n} }];"
+      },
+      "id": "da9d5ba8-e060-42e8-ac1d-280d1e80f098",
+      "name": "Code (Text Processing)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst STOP = new Set(['a','an','the','is','are','was','were','be','of','in','on','at','to','for','and','or','it','its','this','that','these','those','what','which','who','how','why','when','where','does','do','did','can','could','would','should','me','my','you','your','about','explain','tell','give','please','with','from','as','by','more','example','examples','mean','means','define','describe']);\nfunction tokens(s) {\n  return String(s || '').toLowerCase().replace(/[^a-z0-9\\s]/g, ' ').split(/\\s+/).filter(w => w.length > 2 && !STOP.has(w));\n}\nfunction stem(w) { return w.replace(/(ing|ed|es|s)$/,'').length >= 3 ? w.replace(/(ing|ed|es|s)$/,'') : w; }\n\nlet qTokens = tokens(d.question).map(stem);\nconst isShort = qTokens.length <= 2 || /\\b(it|that|this|they|them|those|these|more|why|how)\\b/i.test(d.question);\nlet usedHistory = false;\nif (isShort && d.previousQuestion) {\n  qTokens = qTokens.concat(tokens(d.previousQuestion).map(stem));\n  usedHistory = true;\n}\nqTokens = [...new Set(qTokens)];\n\nlet scored = [];\nif (!d.questionMissing && qTokens.length) {\n  for (const s of d.sections) {\n    const words = tokens(s.text).map(stem);\n    const bag = {};\n    for (const w of words) bag[w] = (bag[w] || 0) + 1;\n    let matched = 0, freq = 0;\n    for (const t of qTokens) { if (bag[t]) { matched++; freq += bag[t]; } }\n    if (matched > 0) scored.push({ section: s, score: matched * 3 + freq, matched });\n  }\n}\nscored.sort((a, b) => b.score - a.score);\nconst top = scored.slice(0, 3);\nconst passages = top.map(t => ({\n  id: t.section.id,\n  document: t.section.document,\n  page: t.section.page,\n  score: t.score,\n  text: t.section.text,\n}));\nconst contextText = passages.map(p => '[Source: ' + p.document + (p.page ? ', page ' + p.page : '') + ']\\n' + p.text).join('\\n\\n---\\n\\n');\nconst found = passages.length > 0;\n\nlet searchStatus = 'matches_found';\nif (d.questionMissing) searchStatus = 'no_question';\nelse if (d.materialEmpty) searchStatus = 'no_material';\nelse if (!found) searchStatus = 'no_matches';\n\nreturn [{ json: {\n  sessionId: d.sessionId,\n  question: d.question,\n  questionMissing: d.questionMissing,\n  historyText: d.historyText,\n  keywords: qTokens,\n  usedHistoryForFollowUp: usedHistory,\n  found,\n  passages,\n  contextText,\n  searchStatus,\n  retrievalStatus: found ? ('retrieved_' + passages.length + '_sections') : 'none_retrieved',\n} }];"
+      },
+      "id": "9441b7ee-6141-4217-8889-84e6c255563a",
+      "name": "Code (Keyword Search)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        368,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "65553ed6-46dc-4271-8c5d-a6d7bdfa63ff"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "86e8a486-4094-4a33-8b67-212246adebdf",
+      "name": "Relevant Content Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        480,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Previous conversation (only to understand follow-up questions, NOT a source of facts):\n{{ $json.historyText || \"(none)\" }}\n\nStudy material excerpts:\n{{ $json.contextText }}\n\nStudent question:\n{{ $json.question }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an AI Course Assistant.\n\nAnswer questions strictly using the supplied study material.\n\nNever invent facts or academic information.\n\nExplain concepts in simple English.\n\nUse headings and bullet points where appropriate.\n\nProvide examples only when supported by the supplied material.\n\nInclude document and page references when available.\n\nIf the material does not contain sufficient information, clearly state that.\n\nDo not use unsupported external knowledge."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "81f91afb-66f6-4fa9-9ff3-dd183b4ee7c4",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        608,
+        -128
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8fb43a23-ea6a-4035-b271-b504074f60ff",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        48
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KREKzjuPg71Gp9vd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('Code (Keyword Search)').first().json;\nconst r = $input.first().json || {};\nconst raw = typeof r.text === 'string' ? r.text.trim() : '';\n\nconst checks = {\n  questionPresent: !!s.question,\n  supportingContentPresent: !!s.found,\n  modelSucceeded: !r.error && r.text !== undefined,\n  responseNotEmpty: raw.length >= 20,\n};\nlet reason = 'none';\nif (!checks.questionPresent) reason = 'missing_question';\nelse if (!checks.supportingContentPresent) reason = 'missing_supporting_content';\nelse if (!checks.modelSucceeded) reason = 'model_failed';\nelse if (!checks.responseNotEmpty) reason = 'empty_or_too_short_response';\n\nconst messages = {\n  missing_question: 'I did not receive a question. Please type your question about the study material.',\n  missing_supporting_content: 'I could not find supporting information in the study material, so I cannot answer this reliably.',\n  model_failed: 'Sorry, I could not generate an answer right now. Please try again in a moment.',\n  empty_or_too_short_response: 'I could not produce a usable answer for this question. Please try rephrasing it.',\n};\nconst answerOk = reason === 'none';\n\nreturn [{ json: {\n  sessionId: s.sessionId,\n  question: s.question,\n  searchStatus: s.searchStatus,\n  retrievalStatus: s.retrievalStatus,\n  checks,\n  answerOk,\n  aiStatus: !checks.modelSucceeded ? 'failed' : (checks.responseNotEmpty ? 'generated' : 'empty'),\n  errorStatus: answerOk ? 'none' : ('fallback_' + reason),\n  finalAnswer: answerOk ? raw : messages[reason],\n  safeMessage: messages[reason] || '',\n  responseSource: answerOk ? 'answer' : 'safe_fallback',\n  checkNote: 'Basic structural checks only (non-empty, has supporting content, model succeeded). They do not guarantee factual correctness.',\n} }];"
+      },
+      "id": "8a71285c-61bf-4a06-a0a1-5347afc9655a",
+      "name": "Code (Basic Answer Checks)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.answerOk }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "284438ac-5e5a-45e4-84a0-bc287d76abcc",
+      "name": "Answer Check Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1168,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "output",
+              "value": "={{ $json.finalAnswer }}",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "question",
+              "value": "={{ $json.question }}",
+              "type": "string"
+            },
+            {
+              "id": "r4",
+              "name": "searchStatus",
+              "value": "={{ $json.searchStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "r5",
+              "name": "retrievalStatus",
+              "value": "={{ $json.retrievalStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "r6",
+              "name": "aiStatus",
+              "value": "={{ $json.aiStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "r7",
+              "name": "finalStatus",
+              "value": "={{ $json.responseSource === \"answer\" ? \"answered\" : \"fallback\" }}",
+              "type": "string"
+            },
+            {
+              "id": "r8",
+              "name": "errorStatus",
+              "value": "={{ $json.errorStatus }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "638c525e-c80a-4390-8a89-4c7300d40224",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1024,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst sd = $getWorkflowStaticData('global');\nconst store = sd.courseAssistantHistory || {};\nconst turns = Array.isArray(store[d.sessionId]) ? store[d.sessionId] : [];\nif (d.question && d.finalStatus === 'answered') {\n  turns.push({ q: String(d.question).slice(0, 500), a: String(d.output).slice(0, 1200) });\n}\nstore[d.sessionId] = turns.slice(-6);\nconst ids = Object.keys(store);\nif (ids.length > 200) delete store[ids[0]];\nsd.courseAssistantHistory = store;\nreturn [{ json: d }];"
+      },
+      "id": "6565f6a9-875f-4cc8-b630-2f8b3da63862",
+      "name": "Update Session History",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "sessionId",
+              "value": "={{ $('Format Response').item.json.sessionId }}"
+            },
+            {
+              "key": "studentQuestion",
+              "value": "={{ $('Format Response').item.json.question }}"
+            },
+            {
+              "key": "searchStatus",
+              "value": "={{ $('Format Response').item.json.searchStatus }}"
+            },
+            {
+              "key": "retrievalStatus",
+              "value": "={{ $('Format Response').item.json.retrievalStatus }}"
+            },
+            {
+              "key": "aiStatus",
+              "value": "={{ $('Format Response').item.json.aiStatus }}"
+            },
+            {
+              "key": "finalStatus",
+              "value": "={{ $('Format Response').item.json.finalStatus }}"
+            },
+            {
+              "key": "errorOrFallbackStatus",
+              "value": "={{ $('Format Response').item.json.errorStatus }}"
+            }
+          ]
+        }
+      },
+      "id": "13f52a00-810b-44a5-83dc-5514512aaa82",
+      "name": "Execution State Logging",
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "message": "={{ $('Format Response').item.json.output }}",
+        "options": {
+          "memoryConnection": true
+        }
+      },
+      "id": "4478660a-1081-4b42-93b2-0a979510132b",
+      "name": "Respond to Chat",
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        1696,
+        224
+      ],
+      "webhookId": "d1c25dfe-66d2-4e9f-9f21-d86592140991"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Prepare Student Input').first().json.sessionId }}",
+        "contextWindowLength": 6
+      },
+      "id": "b2f922ee-c15e-410a-a8b8-a1cdb1afce92",
+      "name": "Conversational Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1776,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "finalAnswer",
+              "value": "={{ $json.safeMessage }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "cecb09d0-eeb6-4e0b-9731-5086a0b22385",
+      "name": "Safe Fallback Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1408,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "finalAnswer",
+              "value": "={{ $json.questionMissing ? \"I did not receive a question. Please type your question about the study material and I will try to help.\" : \"I could not find information about this in the supplied study material, so I cannot answer it reliably. Please try rephrasing your question or ask about a topic covered in the material.\" }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "responseSource",
+              "value": "no_content_fallback",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "aiStatus",
+              "value": "skipped",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "errorStatus",
+              "value": "={{ $json.questionMissing ? \"fallback_missing_question\" : \"fallback_no_relevant_content\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a5125c26-2e07-44bd-8d6c-7b2ba1804dea",
+      "name": "No Content Fallback",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        768,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Student Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Student Input": {
+      "main": [
+        [
+          {
+            "node": "Study Material Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Study Material Input": {
+      "main": [
+        [
+          {
+            "node": "Code (Text Processing)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Text Processing)": {
+      "main": [
+        [
+          {
+            "node": "Code (Keyword Search)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Keyword Search)": {
+      "main": [
+        [
+          {
+            "node": "Relevant Content Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relevant Content Found?": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Content Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code (Basic Answer Checks)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code (Basic Answer Checks)": {
+      "main": [
+        [
+          {
+            "node": "Answer Check Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Check Passed?": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Safe Fallback Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Update Session History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Session History": {
+      "main": [
+        [
+          {
+            "node": "Execution State Logging",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution State Logging": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversational Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe Fallback Message": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Content Fallback": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6157cc13-367a-40c7-a449-03e2ed62f70e",
+  "meta": {
+    "instanceId": "e7f782869c313376575f3bf051bca0c0d99aaa102a600747846e5530eebfa043"
+  },
+  "nodeGroups": [],
+  "id": "A0GDmlcd6QWGCQzD",
+  "tags": []
+}

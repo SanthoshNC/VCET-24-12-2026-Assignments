@@ -1,0 +1,158 @@
+{
+  "name": "ragwithwikipedia",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1824,
+        -560
+      ],
+      "id": "3c2b7f36-fb28-452b-8849-eacfbfe7f7b7",
+      "name": "chat trigger",
+      "webhookId": "3b0b5b02-8496-4d94-9c3b-76d7e549401e"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1600,
+        -560
+      ],
+      "id": "b4c6cd0e-a731-45b4-ba38-c7a55689c6b9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        -1184,
+        -336
+      ],
+      "id": "6b0f7c23-aa2e-40dc-baff-76d6ac887ffe",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -1312,
+        -336
+      ],
+      "id": "303f4cc2-f680-46fa-8bae-ca11092eb811",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1440,
+        -352
+      ],
+      "id": "1790b228-d1ba-403e-b028-af3a8d86a523",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1600,
+        -352
+      ],
+      "id": "2b3a041e-8092-461b-8967-fc319b73c9ad",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "KREKzjuPg71Gp9vd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "chat trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8f2c773e-7393-48c6-8427-58b1f8100637",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7f782869c313376575f3bf051bca0c0d99aaa102a600747846e5530eebfa043"
+  },
+  "nodeGroups": [],
+  "id": "yfVxGmnu00t3QiHE",
+  "tags": []
+}

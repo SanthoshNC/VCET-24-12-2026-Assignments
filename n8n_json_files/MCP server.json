@@ -1,0 +1,56 @@
+{
+  "name": "MCP server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "college-info"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4f33bf24-19ee-49dc-b348-a3953cec3c53",
+      "name": "MCP Server Trigger",
+      "webhookId": "cfc60c3d-0076-4825-b8af-a8076aeb0c50"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        64,
+        240
+      ],
+      "id": "3c84ab57-0467-4cb3-a829-f903bb074c9a",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf6a2388-036b-4b67-b0ef-7faf2c81564f",
+  "meta": {
+    "instanceId": "e7f782869c313376575f3bf051bca0c0d99aaa102a600747846e5530eebfa043"
+  },
+  "nodeGroups": [],
+  "id": "E85PTcqAloo4fgWy",
+  "tags": []
+}

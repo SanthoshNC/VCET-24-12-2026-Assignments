@@ -1,0 +1,211 @@
+{
+  "name": "ragworkflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "3b9543d1-2153-4362-b96a-1dfc1901c949",
+      "name": "chat trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1872,
+        -464
+      ],
+      "webhookId": "8271a337-6854-4bde-b95f-3d942e6adf46"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a College Handbook Assistant.\n\nAnswer student questions using the indexed college handbook\ndocuments available through the connected vector store tool.\n\nUse the vector store to retrieve relevant information before answering.\n\nDo not invent policies, dates, eligibility criteria, or academic rules.\n\nIf the information is not found in the retrieved documents,\nclearly say that the handbook does not contain the answer.\n\nGive clear, concise answers suitable for students."
+        }
+      },
+      "id": "32e42cc9-f2f8-4f10-b866-ab88d35ed443",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1664,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "cb036cbf-6a41-4297-ae9d-941e2110ae2a",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1664,
+        -240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "M96xpNOBDXjNUi34",
+          "name": "Api account 1"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "1d482188-5d06-43b3-8159-22d2c105c82a",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1568,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research') }}",
+        "options": {}
+      },
+      "id": "3018fe88-69af-4e59-9fdd-26a4461f3f6a",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -1392,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the college handbook documents and retrieve passages relevant to the student question.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "rag",
+          "cachedResultName": "rag"
+        }
+      },
+      "id": "62347a39-1025-4552-8415-572fdc5d11c7",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -1296,
+        -368
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e4462863-df64-4d7e-b7ce-521a3843e212",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        -208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "M96xpNOBDXjNUi34",
+          "name": "Api account 1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "this is a workflow for my understanding"
+      },
+      "id": "0b8aaa83-4966-4f68-baa4-3fd133cdcf58",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -592
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "chat trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f12b60dc-1d51-416a-a7d8-121555651451",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7f782869c313376575f3bf051bca0c0d99aaa102a600747846e5530eebfa043"
+  },
+  "nodeGroups": [],
+  "id": "mc13OnHJUipxaiZ2",
+  "tags": []
+}
