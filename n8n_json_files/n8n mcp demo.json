@@ -1,0 +1,160 @@
+{
+  "name": "n8n mcp demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5ee56d52-c978-444a-8a0c-4e93ced95fe8",
+      "name": "chat trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1248,
+        -144
+      ],
+      "webhookId": "f5a2dcaf-93ee-4d3c-bd16-99edc9dcfa73"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "646353af-37e3-4091-ae4e-a6d37acdfd75",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -960,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "id": "1e2c868d-0d91-48a6-a63d-aaa3895c5cb5",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1088,
+        64
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZEye0henkQtNOedx",
+          "name": "Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "a1307012-25e3-4d8e-95f8-bf0dfa08b700",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -912,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "get_me",
+          "search_repositories",
+          "get_file_contents",
+          "list_branches",
+          "list_commits",
+          "get_commit",
+          "list_issues",
+          "issue_read",
+          "list_pull_requests",
+          "pull_request_read",
+          "search_code",
+          "list_releases",
+          "list_tags"
+        ],
+        "options": {}
+      },
+      "id": "7075b7bb-647f-4a62-853c-0a4575914d2c",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        -672,
+        144
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "scDLe489EyJWEbNo",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "chat trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ad1ca89d-9bce-4b5d-95a3-cb0d6ed6e8fb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7f782869c313376575f3bf051bca0c0d99aaa102a600747846e5530eebfa043"
+  },
+  "nodeGroups": [],
+  "id": "cqzsuzdLRFCstTX9",
+  "tags": []
+}
