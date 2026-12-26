@@ -1,0 +1,161 @@
+{
+  "name": "Student research agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -2128,
+        -160
+      ],
+      "id": "38ac4a5f-e3b8-45d8-9558-8b4f41bdbd54",
+      "name": "Student ",
+      "webhookId": "1c52dc7f-be00-401c-9dd2-41e462d2b9cb"
+    },
+    {
+      "parameters": {
+        "content": "This workflow for student research assistant agent\n",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2144,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "93d8f7d4-18b6-4457-bb3d-ee241bb01a9b",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1920,
+        -160
+      ],
+      "id": "81e24080-010b-446d-bde3-24ad1210dd0f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -2048,
+        48
+      ],
+      "id": "a8d2e916-6b6e-4cc2-bd42-04bd2207cb33",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "76qRUgLc5sPkGKhW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1904,
+        48
+      ],
+      "id": "9b424d15-c003-4ea6-803f-a4a845c4bd72",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "baseUrl": "https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.6,
+      "position": [
+        -1712,
+        48
+      ],
+      "id": "f226bf06-519e-409f-b48e-adcbc156b8bd",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Student ": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "5010a957-c0e2-48e4-bec4-20ba4f11ae9d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c5f341fa1520a34ad1056a8d7c317f087b3cefc0911587fea8a4a974e0e2f21"
+  },
+  "nodeGroups": [],
+  "id": "y9TI3vSwODeq1g86",
+  "tags": []
+}
