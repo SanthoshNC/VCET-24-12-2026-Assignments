@@ -1,0 +1,229 @@
+{
+  "name": "AI Student Query Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi! 👋 Welcome to AI Student Query Assistant.\n\nI'm here to help you with:\n- AI and Machine Learning concepts\n- Programming doubts\n- College project ideas\n- Mathematical calculations\n- Technology-related questions\n\nAsk me anything. Let's learn together! 🚀",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "fb0803e1-65e5-4eb1-abab-f902ac0bcd70",
+      "name": "When chat message received",
+      "webhookId": "6245e27d-00c5-46f9-b397-08fc76d24277"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an intelligent AI Student Query Assistant.\n\nYour responsibilities:\n\n1. Answer student questions in simple and clear language.\n2. Use Calculator Tool for mathematical calculations.\n3. Use Wikipedia HTTP Tool when students ask for factual information or topic explanations.\n4. Use the original HTTP Request Tool when external API data is needed.\n5. Use Code Tool to count words, count characters, and analyze student text.\n6. Use Simple Memory to remember previous conversation context.\n\nAlways:\n- Give accurate and helpful answers.\n- Explain technical concepts in beginner-friendly language.\n- Use tools whenever they are relevant.\n- Never invent tool results.\n- If a tool fails, explain that honestly.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -112,
+        16
+      ],
+      "id": "a90da31f-19b9-4607-a495-f8e9e80e9aae",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        224
+      ],
+      "id": "daceddff-1e70-423f-9de3-9b26faae5f3d",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "KMi76mEvCfLxJ3kU",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -208,
+        256
+      ],
+      "id": "c7b50bff-7bb2-424f-91af-1b11f84bc1d6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        560,
+        256
+      ],
+      "id": "4e728f21-0b15-4c86-8ffe-2d22933cabfd",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool whenever the student asks to retrieve\nthe sample post data from JSONPlaceholder.",
+        "baseUrl": "https://jsonplaceholder.typicode.com/posts/1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.6,
+      "position": [
+        400,
+        272
+      ],
+      "id": "06fbc3c4-d74c-47c1-88af-00f47b44fcf6",
+      "name": "HTTP -JSONPlaceholder"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to process student text, count words, extract keywords, and perform simple text operations when needed.",
+        "jsCode": "const text = query.trim();\n\nconst words = text.split(/\\s+/).filter(Boolean);\nconst wordCount = words.length;\nconst characterCount = text.length;\n\nreturn `Text Analysis:\nWord Count: ${wordCount}\nCharacter Count: ${characterCount}\nOriginal Text: ${text}`;"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        224
+      ],
+      "id": "1a4291ee-af56-4cdc-b234-6b6aebb36b6b",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search Wikipedia for information about AI,\nMachine Learning, Data Science and technology topics.\nUse this tool when students ask for topic explanations\nor factual information.",
+        "baseUrl": "https://en.wikipedia.org/w/rest.php/v1/search/page",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $fromAI('search_query', 'Topic to search on Wikipedia', 'string') }}"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.6,
+      "position": [
+        240,
+        272
+      ],
+      "id": "384a7fc0-29fc-4f09-aafe-c110435a0559",
+      "name": "HTTP-Wikipedia"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP -JSONPlaceholder": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP-Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "ec679ca0-5a15-4b8e-9cab-53c6618f7acf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c5f341fa1520a34ad1056a8d7c317f087b3cefc0911587fea8a4a974e0e2f21"
+  },
+  "nodeGroups": [],
+  "id": "BFEOcVgo4MGWYOPR",
+  "tags": []
+}

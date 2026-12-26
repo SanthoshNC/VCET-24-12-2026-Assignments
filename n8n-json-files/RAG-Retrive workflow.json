@@ -1,0 +1,188 @@
+{
+  "name": "RAG-Retrive workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "This workflow for RAG-Retrive workflow\n\n",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2464,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "ee8fcd71-42f4-401d-9640-ac551730c8a3",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a College Handbook Assistant.\n\nAnswer student questions using the indexed college handbook\ndocuments available through the connected vector store tool.\n\nUse the vector store to retrieve relevant information before answering.\n\nDo not invent policies, dates, eligibility criteria, or academic rules.\n\nIf the information is not found in the retrieved documents,\nclearly say that the handbook does not contain the answer.\n\nGive clear, concise answers suitable for students."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2240,
+        -128
+      ],
+      "id": "d3985802-0b2d-4a91-b0b7-b279cb7f605d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -2368,
+        80
+      ],
+      "id": "5724aac5-1d16-48d7-82ed-2f0b7b4cc168",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "76qRUgLc5sPkGKhW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -2224,
+        80
+      ],
+      "id": "d6ce1c4a-04e4-4507-bb46-4b5bb6cca8c1",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -2448,
+        -128
+      ],
+      "id": "579a978f-51ab-4a8d-b739-333899b8495c",
+      "name": "RAG-Retrive",
+      "webhookId": "d866d86e-40cc-4eb7-932b-08bc1c756999"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2048,
+        272
+      ],
+      "id": "d8dd4a9a-f28f-4005-aa86-d3d3b836900e",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "76qRUgLc5sPkGKhW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "RAG-Retrive workflow",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -1968,
+        80
+      ],
+      "id": "b78933ff-b342-4226-b1e5-328b2c3d1a9f",
+      "name": "Colllege_Handbook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG-Retrive": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Colllege_Handbook",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Colllege_Handbook": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "87b8c259-d8ce-4f40-88d0-3e05e38a066f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c5f341fa1520a34ad1056a8d7c317f087b3cefc0911587fea8a4a974e0e2f21"
+  },
+  "nodeGroups": [],
+  "id": "kNCTCs4tWOnLWUhv",
+  "tags": []
+}

@@ -1,0 +1,163 @@
+{
+  "name": "MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "This workflow for Model Context Protocol.\nIt is an open standard that allows AI models (such as ChatGPT, Claude, or locally running models through Ollama) to connect with external tools, applications, databases, and services.",
+        "height": 144,
+        "width": 278
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2384,
+        -336
+      ],
+      "typeVersion": 1,
+      "id": "87d1f096-c4b2-44b1-a405-e7d87d1e6083",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2064,
+        -160
+      ],
+      "id": "6badc1a4-16c0-4ba9-9abf-bb8458beee33",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -2064,
+        80
+      ],
+      "id": "abdcda0f-eb66-4b68-b5c2-6a7b54045dac",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -2304,
+        -160
+      ],
+      "id": "57486369-7cde-4cea-8e9c-10346abe806b",
+      "name": "MCP-Demo",
+      "webhookId": "02d07308-064e-4c21-b028-79aeb9d4ecbb"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        -1824,
+        144
+      ],
+      "id": "34602844-3593-4c1f-9333-c98665399256",
+      "name": "MCP Client",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "CnSqzB1pwI8xH3To",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -2192,
+        48
+      ],
+      "id": "e5e4dd8a-1708-409d-ad51-383cccd0d43e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "76qRUgLc5sPkGKhW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP-Demo": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "409baa93-6c5a-43b8-a83c-9e26e82b00cc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c5f341fa1520a34ad1056a8d7c317f087b3cefc0911587fea8a4a974e0e2f21"
+  },
+  "nodeGroups": [],
+  "id": "Ip6KrQxLO4mNplwL",
+  "tags": []
+}
