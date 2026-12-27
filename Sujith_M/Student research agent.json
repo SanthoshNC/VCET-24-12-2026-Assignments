@@ -1,0 +1,183 @@
+{
+  "name": "Student research agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        0
+      ],
+      "id": "a39ebbda-3ed6-4984-8ac6-e18cab0f4e8e",
+      "name": "student research Assistant chat",
+      "webhookId": "4d957cd5-bca2-4437-8887-427b2749477b"
+    },
+    {
+      "parameters": {
+        "content": "\nThis workflow is for student research assistant agent",
+        "height": 80,
+        "width": 160,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -560,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "afe33dd7-e136-4052-a446-b33cafc97593",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helYou are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete.pful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        176,
+        -48
+      ],
+      "id": "21070c55-005e-4d79-9c57-4ac870d318b1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "7aaac5de-a622-4c2a-b496-5871f78d582b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gdD4pGvVrZzCyJUr",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "52d9261f-8b2d-42e8-b076-f8fafc0fea56",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "url": "=https://en.wikipedia.org/api/rest_v1/page/summary/{{ $fromAI('topic', 'Topic to research') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        208
+      ],
+      "id": "40ef0353-b134-49f2-b88c-c4568886abb2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        512,
+        176
+      ],
+      "id": "8fcbbf41-6928-45d7-a2b3-8e3e8ce0a344",
+      "name": "Wikipedia"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "student research Assistant chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d4f07634-1d4b-48d0-84b3-8d78468fad6a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b4051dddd15c0d058b35e1bad782b273fd45e8bb6efcba94f2bc77c8f83f902a"
+  },
+  "nodeGroups": [],
+  "id": "Tpu5JBVDymxWjI4X",
+  "tags": []
+}

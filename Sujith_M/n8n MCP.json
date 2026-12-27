@@ -1,0 +1,147 @@
+{
+  "name": "n8n MCP",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a GitHub assistant.\n\nYou can use GitHub MCP tools to:\n\n1. Search repositories.\n2. Read repository files.\n3. Search source code.\n4. Review issues and pull requests.\n\nAlways explain what you are going to do.\nNever delete repositories, branches, or files.\nAsk for user approval before performing write operations."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        96,
+        -48
+      ],
+      "id": "35cc1375-1ce0-4a71-8d63-0eea3b31b3dd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        192
+      ],
+      "id": "3feffc21-2142-4953-974c-03b705bb1f99",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        -48
+      ],
+      "id": "d4452746-3eaa-4eec-9263-34430319f431",
+      "name": "mcp chat",
+      "webhookId": "24489c0f-cbce-4ec9-b4ae-0864a061983c"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        192
+      ],
+      "id": "f786220d-dad3-4365-9e1f-5604e6f635d5",
+      "name": "MCP Client",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "HiDARWQ4KpAM1ynC",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        192
+      ],
+      "id": "9a9f9222-238c-47e5-936f-b894e34e828d",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mcp chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "a40536fc-d38e-47b0-94e1-24fce441671f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b4051dddd15c0d058b35e1bad782b273fd45e8bb6efcba94f2bc77c8f83f902a"
+  },
+  "nodeGroups": [],
+  "id": "dVlg1U4GhrIpoU6H",
+  "tags": []
+}
