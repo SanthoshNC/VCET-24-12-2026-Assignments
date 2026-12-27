@@ -1,0 +1,147 @@
+{
+  "name": "N8N mcp Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": ""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        -160
+      ],
+      "id": "5119670f-0820-44d5-ac23-04014a3c2120",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        208
+      ],
+      "id": "059384f5-b3c5-4d16-9839-dc8e8f25b1ed",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        -160
+      ],
+      "id": "c05686f7-1048-44eb-8827-1f2bd9be50bc",
+      "name": "mcp demo",
+      "webhookId": "0d689e73-beb5-4abf-bf96-4a0b579b84b9"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        624,
+        -16
+      ],
+      "id": "59914f2d-306c-49db-a2f0-33fb03e53265",
+      "name": "MCP Client",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "tUGLE1SAOEKcFRyk",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "deepseek-v4-flash-0731",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        48
+      ],
+      "id": "132fa71a-26d5-46a8-ae6f-501b9e63ec73",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mcp demo": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1e3bc825-65ee-4cc1-a08c-75d5a84ccf21",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c3d8623c544d2434a9d9e880635bb2305f8b4a3fe1d9f1cddd694d880d82abf4"
+  },
+  "nodeGroups": [],
+  "id": "V9suoAhHHPXbWH9B",
+  "tags": []
+}

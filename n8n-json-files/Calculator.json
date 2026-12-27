@@ -1,0 +1,56 @@
+{
+  "name": "Calculator",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "calc-info"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        -736,
+        -256
+      ],
+      "id": "21684bc8-7439-4c18-9a85-b63e167c8609",
+      "name": "MCP Server Trigger",
+      "webhookId": "07f8d380-9a00-46cc-86ca-27223556eff7"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -16
+      ],
+      "id": "794e5ed5-281a-4004-b6da-c6b607e7e323",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "31a39f91-8e46-495d-84c2-2576c651c061",
+  "meta": {
+    "instanceId": "c3d8623c544d2434a9d9e880635bb2305f8b4a3fe1d9f1cddd694d880d82abf4"
+  },
+  "nodeGroups": [],
+  "id": "WgC8LzV7lpAIOGAm",
+  "tags": []
+}
