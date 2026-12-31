@@ -5,7 +5,7 @@
 **Roll Number:** 732924ADR050
 **Department:** Artificial Intelligence & Data Science (AI&DS)  
 **Institution:** Velalar College of Engineering and Technology (VCET), Erode  
-**Blog / Journal:** [AI Automation Journal]([https://jivi001.github.io/AI-Automation-journal/])
+**Blog / Journal:** [AI Automation Journal](https://jivi001.github.io/AI-Automation-journal/)
 
 ---
 
