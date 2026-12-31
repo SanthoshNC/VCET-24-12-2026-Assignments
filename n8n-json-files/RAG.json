@@ -1,0 +1,190 @@
+{
+  "name": "RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "this workfow is for student research assisstant\n"
+      },
+      "id": "d8de6392-4bf9-4311-bc58-24cdacab0284",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7e539a84-ffc8-46b3-81db-72bc004ba78b",
+      "name": "chat intializer",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -192,
+        -96
+      ],
+      "webhookId": "45ed17ec-eb84-4130-94f8-8746d1e8193d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a College Handbook Assistant.\n\nAnswer student questions using the indexed college handbook\ndocuments available through the connected vector store tool.\n\nUse the vector store to retrieve relevant information before answering.\n\nDo not invent policies, dates, eligibility criteria, or academic rules.\n\nIf the information is not found in the retrieved documents,\nclearly say that the handbook does not contain the answer.\n\nGive clear, concise answers suitable for students."
+        }
+      },
+      "id": "5fbcec57-e3e7-4a2b-a104-8e81d1e0cafc",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        -96
+      ],
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {},
+      "id": "efa422d1-77b0-45bd-8109-32ce29ca4414",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search the indexed college handbook and syllabus documents for relevant information.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "4e7c66c6-069e-4f1b-afab-3b4de5da96f0",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "=models/gemini-embedding-001"
+      },
+      "id": "c6d688c7-c479-473a-a060-7a407f65d403",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        288
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pRlNnoFMr4DiiaJn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMoonshot",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        112
+      ],
+      "id": "8c347602-845e-4624-bf15-382e78668fee",
+      "name": "Moonshot Kimi Chat Model",
+      "credentials": {
+        "moonshotApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "chat intializer": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Moonshot Kimi Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e8581008-fda0-4139-84d5-a1e230e70294",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "983ad5ceea4fba291d2d0e4a231421231ff321df56e6eb98899f33f40f40a947"
+  },
+  "nodeGroups": [],
+  "id": "IxZxMmEJOWIkxoQE",
+  "tags": []
+}
