@@ -1,0 +1,156 @@
+{
+  "name": "Agentic RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "syllabus",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "upload the file",
+              "fieldType": "file"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "980d19ca-edc7-4b5e-bf38-14df994104bf",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -112,
+        32
+      ],
+      "webhookId": "68572952-324b-4c5c-80e4-f4f22d8a06c8"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "upload_the_file",
+        "options": {}
+      },
+      "id": "8ed701e9-fb63-4f0d-81bb-7bad0239ba5e",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "b9d60a1f-9514-43e9-a9cc-455c103a7687",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        -48
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "c6d688c7-c479-473a-a060-7a407f65d403",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pRlNnoFMr4DiiaJn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "81fa7792-2194-49b3-bdf6-5d9f50b3340a",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        208
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "733b986e-c0cd-44ba-af1f-2de0ce53e73e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "983ad5ceea4fba291d2d0e4a231421231ff321df56e6eb98899f33f40f40a947"
+  },
+  "nodeGroups": [],
+  "id": "Sh5mKQ5ycFBqzttz",
+  "tags": []
+}
