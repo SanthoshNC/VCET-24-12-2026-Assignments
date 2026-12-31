@@ -1,0 +1,173 @@
+{
+  "name": "n8n MCP Demo",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "this workflow is for Student Research Assistant Agent",
+        "height": 80,
+        "width": 208
+      },
+      "id": "c85104e6-b9d8-4f88-ac0c-002ab2acf21d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -464,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ef5cc425-5996-4a8a-a71e-c2efbe5df30d",
+      "name": "MCP chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -576,
+        64
+      ],
+      "webhookId": "7bb732dd-6c0c-46d4-8c59-50bcdcdf0c50"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Student Research Assistant.\n\nYour job is to:\n1. Understand the student's research question.\n2. Use the available tools to retrieve information when appropriate.\n3. Analyze the retrieved information.\n4. Explain concepts in simple language.\n5. Provide structured answers with headings and examples.\n6. Do not invent facts if the tools do not provide enough information.\n7. Clearly mention when information is incomplete."
+        }
+      },
+      "id": "93645801-8922-44dc-aecd-b8eb28a572a9",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -384,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5ef82ed3-d8b4-40ad-9a03-2312bff6af27",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        272
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "658e95ed-3867-4719-8504-39d594c39fb8",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "get_me",
+          "search_repositories",
+          "get_file_contents",
+          "list_branches",
+          "list_commits",
+          "list_issues",
+          "list_pull_requests",
+          "search_code"
+        ],
+        "options": {}
+      },
+      "id": "11473f71-983e-477b-bf11-ba5b1b48ccdd",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        272
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "DkLFwEzFwxPYUNqu",
+          "name": "Bearer Auth account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MCP chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "3af477c8-c319-4898-bc63-36a233c6b26c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "031378b4818e2e420a2b2438c8f2650a7e493460c05fc5f82ac035437605752a"
+  },
+  "nodeGroups": [],
+  "id": "0eqH390Sb1qULf6M",
+  "tags": []
+}
