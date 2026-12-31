@@ -1,0 +1,187 @@
+{
+  "name": "GitHub Project Links - Email Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8128d2b9-50be-42fe-bb93-8c0fc7b08527",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9795c41-6327-49f0-b355-bd0a5b7cf7d0",
+              "name": "github_profile",
+              "value": "https://github.com/kiruthikathangaraj2507",
+              "type": "string"
+            },
+            {
+              "id": "64bdfe70-b555-400c-b843-afd520339e16",
+              "name": "blog_link",
+              "value": "https://github.com/kiruthikathangaraj2507/n8n-workflow",
+              "type": "string"
+            },
+            {
+              "id": "77553819-7b34-4026-ae58-bafb0702954a",
+              "name": "portfolio_link",
+              "value": "https://github.com/kiruthikathangaraj2507/Portfolio1",
+              "type": "string"
+            },
+            {
+              "id": "a4175d51-4c3d-4551-9f88-b978332f5e4c",
+              "name": "subject",
+              "value": "My AI & Data Science Projects – GitHub, Blog and Portfolio",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8b4f22f7-e97d-4f71-8761-aca56899b53f",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "ncsanthosh7@gmail.com",
+        "subject": "=My AI & Data Science Projects",
+        "message": "=<h2>Hello!</h2>\n<p>I am sharing my AI and Data Science project work.</p>\n\n<p><b>GitHub Profile:</b>\n<a href=\"https://github.com/kiruthikathangaraj2507\">Visit GitHub</a></p>\n\n<p><b>Blog:</b>\n<a href=\"https://github.com/kiruthikathangaraj2507/n8n-workflow\">View Blog</a></p>\n\n<p><b>Portfolio:</b>\n<a href=\"https://github.com/kiruthikathangaraj2507/Portfolio1\">View Portfolio</a></p>\n\n<p>Thank you for your time.</p>\n<p>Regards,<br>Kiruthika</p>",
+        "options": {}
+      },
+      "id": "2d0dac6d-71bf-46b8-84d3-f7e556aa2b68",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "104b1a3c-a4c6-4d89-b388-b0baec08ce65",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "as0b9w6VqxlUYfNS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "santhoshskbe@gmail.com",
+        "subject": "My AI & Data Science Projects",
+        "message": "<h2>Hello!</h2> <p>I am sharing my AI and Data Science project work.</p>  <p><b>GitHub Profile:</b> <a href=\"https://github.com/kiruthikathangaraj2507\">Visit GitHub</a></p>  <p><b>Blog:</b> <a href=\"https://github.com/kiruthikathangaraj2507/n8n-workflow\">View Blog</a></p>  <p><b>Portfolio:</b> <a href=\"https://github.com/kiruthikathangaraj2507/Portfolio1\">View Portfolio</a></p>  <p>Thank you for your time.</p> <p>Regards,<br>Kiruthika</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "4f7d17e4-3d88-4144-b07e-aa433b0d06bb",
+      "name": "Send a message1",
+      "webhookId": "1bd7252d-46e7-4113-9f55-d41664816375",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7FZWeMHhawTSXs4K",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sadeshcse.velalar@gmail.com",
+        "subject": "My AI & Data Science Projects",
+        "message": "<h2>Hello!</h2> <p>I am sharing my AI and Data Science project work.</p>  <p><b>GitHub Profile:</b> <a href=\"https://github.com/kiruthikathangaraj2507\">Visit GitHub</a></p>  <p><b>Blog:</b> <a href=\"https://github.com/kiruthikathangaraj2507/n8n-workflow\">View Blog</a></p>  <p><b>Portfolio:</b> <a href=\"https://github.com/kiruthikathangaraj2507/Portfolio1\">View Portfolio</a></p>  <p>Thank you for your time.</p> <p>Regards,<br>Kiruthika</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        0
+      ],
+      "id": "c55d05c9-91a6-425e-be86-62719517b6be",
+      "name": "Send a message2",
+      "webhookId": "5aa2fb9a-425e-42ff-9017-e4c26f6aab57",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7FZWeMHhawTSXs4K",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "04dd4adf-99c4-4531-a2f2-64aac7619133",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "031378b4818e2e420a2b2438c8f2650a7e493460c05fc5f82ac035437605752a"
+  },
+  "nodeGroups": [],
+  "id": "LczQjEN6zQo8Me6b",
+  "tags": []
+}
